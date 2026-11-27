@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitak</title>
+<meta name="description" content="Sitak — Tinkerable, by design. Workshops &amp; learning programs, code &amp; hands-on prototypes, paper tools &amp; printed matter, research through design.">
+<meta property="og:title" content="Sitak">
+<meta property="og:description" content="Tinkerable, by design.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sitak.jp/">
+<style>
+  :root {
+    --paper: #fffdf8;          /* same as the card paper */
+    --ink: #1f1f1d;
+    --sub: #6d6a63;
+    --line: #e4e0d8;
+    --latin: "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+    --frame: clamp(24px, 6vw, 72px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--latin);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    transition: background-color .6s;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: var(--frame);
+    overflow-x: hidden;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 6vh;
+  }
+  h1 {
+    font-size: clamp(58px, 13.5vw, 108px);   /* capped so wide windows keep the card's proportions */
+    color: #d6d1c7;            /* pale like the card, a touch darker for screens */
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    margin-left: -0.04em;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  h1 span {
+    display: inline-block;
+    will-change: transform;
+    transform-origin: 50% 82%;
+    cursor: pointer;
+    transition: color .6s;
+  }
+  .fields {
+    margin-top: clamp(14px, 1.8vw, 22px);
+    font-size: clamp(13px, 1.45vw, 18px);
+    letter-spacing: 0.01em;
+    line-height: 1.55;
+    color: #8a867d;
+    list-style: none;
+    animation: rise .9s cubic-bezier(.2, .7, .2, 1) .9s both;
+  }
+  .tagline {
+    margin-top: clamp(20px, 3vw, 36px);
+    font-size: clamp(17px, 2.2vw, 24px);
+    letter-spacing: 0.01em;
+    color: #45433e;
+    animation: rise .9s cubic-bezier(.2, .7, .2, 1) .75s both;
+  }
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px 32px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    line-height: 1.8;
+    animation: rise .9s cubic-bezier(.2, .7, .2, 1) 1.05s both;
+  }
+  .about {
+    color: #45433e;
+    font-size: clamp(15px, 1.6vw, 18px);
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .slot {
+    display: inline-block;
+    height: 1.4em;
+    overflow: hidden;
+    vertical-align: bottom;
+    margin-left: 0.3em;
+  }
+  .roll { display: block; }
+  .roll span { display: block; height: 1.4em; }
+  .roll.go { transition: transform .65s cubic-bezier(.3, 1.5, .5, 1); }
+  .copy {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--sub);
+    white-space: nowrap;
+  }
+  .wd { display: inline-block; white-space: nowrap; cursor: pointer; }
+  .ch {
+    display: inline-block;
+    transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), color .6s;
+  }
+  /* lower line: letters hop on hover; a pressed word sinks like a button */
+  @media (hover: hover) and (pointer: fine) {
+    .fixed .ch:hover { transform: translateY(-0.09em) rotate(var(--r, 2.5deg)); transition-duration: .12s, .6s; }
+  }
+  .ch.press { animation: press .62s cubic-bezier(.3, 1.3, .5, 1) backwards; transform-origin: 50% 100%; }
+  @keyframes press {
+    0%, 100% { transform: none; }
+    22% { transform: translateY(0.16em) scaleY(0.62); }
+    55% { transform: translateY(-0.34em) scaleY(1.12); }
+    78% { transform: translateY(0.03em) scaleY(0.96); }
+  }
+  /* the four lines: letters lean on hover, and flip over like a departure board when pressed */
+  @media (hover: hover) and (pointer: fine) {
+    .fields .ch:hover { transform: skewX(-14deg); transition-duration: .12s, .6s; }
+  }
+  .ch.flip { animation: flip .5s cubic-bezier(.3, 0, .3, 1.3) backwards; transform-origin: 50% 55%; }
+  @keyframes flip {
+    0%, 100% { transform: none; }
+    45% { transform: rotateX(90deg); }
+    55% { transform: rotateX(-90deg); }
+  }
+  .ch.nudge { animation: nudge .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  @keyframes nudge {
+    0%, 100% { transform: none; }
+    40% { transform: translateY(-0.16em); }
+  }
+  /* upper line: letters stretch tall on hover, topple like dominoes when pressed */
+  .tagline .ch { transform-origin: 50% 100%; }
+  @media (hover: hover) and (pointer: fine) {
+    .tagline .ch:hover { transform: scaleY(1.32); transition-duration: .15s, .6s; }
+  }
+  .ch.topple { animation: topple .48s cubic-bezier(.4, 0, .35, 1.2) backwards; transform-origin: 100% 100%; }
+  @keyframes topple {
+    0%, 100% { transform: none; }
+    45% { transform: rotate(15deg); }
+  }
+  .copy { cursor: pointer; transition: color .6s; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .copy .c { display: inline-block; transition: transform .9s cubic-bezier(.3, 1.4, .5, 1); }
+  .copy .yr { display: inline-block; font-variant-numeric: tabular-nums; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
+  @media (hover: hover) and (pointer: fine) {
+    .copy:hover .yr { transform: translateY(-0.2em); }
+  }
+  .slot { cursor: pointer; transition: color .6s; -webkit-tap-highlight-color: transparent; }
+  .tagline, .about, .fields { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @media (max-width: 440px) {
+    /* narrow phones: the changing words get a line of their own */
+    .about .slot { display: block; margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tagline, .fields, footer { animation: none; }
+    .ch { transition: none; animation: none; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main>
+    <h1 aria-label="Sitak"><span aria-hidden="true">S</span><span aria-hidden="true">i</span><span aria-hidden="true">t</span><span aria-hidden="true">a</span><span aria-hidden="true">k</span></h1>
+    <p class="tagline">Tinkerable, by design.</p>
+    <ul class="fields">
+      <li>Workshops &amp; learning programs</li>
+      <li>Code &amp; hands-on prototypes</li>
+      <li>Paper tools &amp; printed matter</li>
+      <li>Research through design</li>
+    </ul>
+  </main>
+
+  <footer>
+    <p class="about"><span class="fixed">Experience design for</span><span class="slot"><span class="roll" id="roll"><span>hands-on workshops</span></span></span></p>
+    <p class="copy"><span class="c">&copy;</span> <span class="yr">2026</span> Sitak</p>
+  </footer>
+
+<script>
+(function () {
+  // "Experience design for ___": the last word keeps changing.
+  var words = ['hands-on workshops', 'small surprises', 'AR filters', 'making together',
+               'museum collections', 'paper and pixels', 'learning by making',
+               'curious grown-ups', 'playing seriously', 'what happens next'];
+  var roll = document.getElementById('roll');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  roll.innerHTML = words.concat(words[0]).map(function (w) { return '<span>' + w + '</span>'; }).join('');
+  var i = 0, timer;
+  function step() {
+    if (i === words.length) {            // showing the repeated first word: jump back unseen
+      roll.classList.remove('go');
+      roll.style.transform = 'translateY(0)';
+      roll.offsetHeight;
+      i = 0;
+    }
+    i++;
+    roll.classList.add('go');
+    roll.style.transform = 'translateY(-' + (i * 1.4) + 'em)';
+  }
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!document.hidden) step(); schedule(); }, 2000);
+  }
+  schedule();
+  roll.next = function () { step(); schedule(); };
+})();
+
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var h1 = document.querySelector('h1');
+  var spans = Array.prototype.slice.call(h1.querySelectorAll('span'));
+  var fs = 100;
+  function measure() { fs = parseFloat(getComputedStyle(h1).fontSize) || 100; }
+  measure();
+  window.addEventListener('resize', measure);
+
+  // Each letter is a small spring: position (x, y), rotation (r), opacity (o).
+  var letters = spans.map(function (el, i) {
+    el.style.opacity = '0';
+    return { el: el, x: 0, y: fs * 0.9, r: (i % 2 ? 1 : -1) * 14, o: 0,
+             vx: 0, vy: 0, vr: 0, tx: 0, ty: 0, tr: 0, held: true,
+             s: 1, vs: 0, lean: 0, ci: -1 };
+  });
+
+  // Entrance: letters spring up one after another.
+  letters.forEach(function (L, i) {
+    setTimeout(function () { L.held = false; }, 120 + i * 90);
+  });
+
+  function home(L) {
+    var w = L.el.offsetWidth, h = L.el.offsetHeight;
+    var b = L.el.getBoundingClientRect();
+    var cx = b.left + b.width / 2 - L.x, cy = b.top + b.height / 2 - L.y;
+    var half = Math.max(w / 2, fs * 0.16);          // thin letters get a fair target
+    return { cx: cx, cy: cy, l: cx - half, r: cx + half, t: cy - h / 2, b: cy + h / 2 };
+  }
+  function letterAt(x, y) {
+    for (var j = 0; j < letters.length; j++) {
+      var H = home(letters[j]);
+      if (x >= H.l && x <= H.r && y >= H.t && y <= H.b) return j;
+    }
+    return -1;
+  }
+
+  function kick(L, power) {
+    L.vy -= fs * (0.9 + Math.random() * 0.5) * power;
+    L.vr += (Math.random() - 0.5) * 220 * power;
+    L.vx += (Math.random() - 0.5) * fs * 0.5 * power;
+  }
+  function wave(from) {
+    letters.forEach(function (L, i) {
+      setTimeout(function () { kick(L, 1.25); }, Math.abs(i - from) * 70);
+    });
+  }
+
+  // Pointer: letters lean away from the cursor.
+  var px = -9999, py = -9999;
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    px = e.clientX; py = e.clientY;
+  });
+  document.addEventListener('pointerleave', function () { px = py = -9999; });
+
+  // Press a letter: it changes colour and does its own trick.
+  var inks = ['#e0559a', '#1a8fd0', '#e3a008', '#0e8a84', '#8a5bd6'];              // the five card colours, S i t a k
+  var papers = ['#f6e0e8', '#dcedf7', '#f5ecd0', '#d5ecea', '#e8e0f5', '#fffdf8'];
+  var paperAt = -1, inkAt = 0;
+  function repaint() {
+    paperAt = (paperAt + 1) % papers.length;
+    document.body.style.backgroundColor = papers[paperAt];
+  }
+  var tricks = [
+    function (L) { L.r -= 360; },                                   // S: spins all the way round
+    function (L) { L.vy -= fs * 2.6; L.vs += 9; },                  // i: stretches and jumps high
+    function (L) {                                                  // t: falls over, then gets up
+      L.lean = 92;
+      clearTimeout(L.timer);
+      L.timer = setTimeout(function () { L.lean = 0; }, 1300);
+    },
+    function (L) { L.vs -= 7; L.vy -= fs * 0.8; },                  // a: squashes down and bobs
+    function (L, i) {                                               // k: kicks the others away
+      letters.forEach(function (O, j) {
+        if (j === i) return;
+        var far = (i - j);
+        setTimeout(function () {
+          O.vx -= fs * (3.2 - far * 0.35);
+          O.vy -= fs * (0.6 + Math.random() * 1.2);
+          O.vr -= 300 + Math.random() * 300;
+        }, far * 45);
+      });
+      L.vr += 500;
+    }
+  ];
+  var cardInks = ['#e0559a', '#1a8fd0', '#e3a008', '#0e8a84', '#8a5bd6'];   // same as the business cards
+  function paint(L) {
+    var c;
+    if (!L.used) {                                   // first press: the letter's own card colour
+      c = cardInks[letters.indexOf(L)];
+      L.used = true;
+    } else {                                         // after that: any other colour
+      do { c = inks[Math.floor(Math.random() * inks.length)]; } while (c === L.ink);
+    }
+    L.ink = c;
+    L.el.style.color = c;
+    inkAt++;
+  }
+
+  // The two small lines can be touched as well.
+  function split(el) {
+    var text = el.textContent;
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    var n = 0;
+    text.split(' ').forEach(function (word, w, all) {
+      var wd = document.createElement('span');
+      wd.className = 'wd';
+      wd.setAttribute('aria-hidden', 'true');
+      word.split('').forEach(function (c) {
+        var ch = document.createElement('span');
+        ch.className = 'ch';
+        ch.textContent = c;
+        ch.style.setProperty('--r', (n++ % 2 ? 2.5 : -2.5) + 'deg');
+        wd.appendChild(ch);
+      });
+      el.appendChild(wd);
+      if (w < all.length - 1) el.appendChild(document.createTextNode(' '));
+    });
+  }
+  function replay(ch, cls, delay) {
+    ch.classList.remove(cls);
+    ch.offsetWidth;
+    ch.style.animationDelay = delay + 'ms';
+    ch.classList.add(cls);
+  }
+  // Once a press animation has played, hand the letter back to hover.
+  document.addEventListener('animationend', function (e) {
+    if (e.target.classList && e.target.classList.contains('ch')) e.target.classList.remove('press', 'topple', 'nudge', 'flip');
+  });
+  function colour(wd) {
+    var ink = inks[inkAt++ % inks.length];
+    Array.prototype.forEach.call(wd.children, function (ch) { ch.style.color = ink; });
+    restLater();
+  }
+  function wordAt(e) { return e.target.closest ? e.target.closest('.wd') : null; }
+
+  var tagline = document.querySelector('.tagline');
+  var fixed = document.querySelector('.about .fixed');
+  split(tagline);
+  split(fixed);
+
+  // The four lines: the whole line flips over letter by letter, starting from the pressed word.
+  Array.prototype.forEach.call(document.querySelectorAll('.fields li'), function (li) {
+    split(li);
+    li.addEventListener('pointerdown', function (e) {
+      var wd = wordAt(e);
+      if (!wd) return;
+      e.stopPropagation();
+      colour(wd);
+      var chs = Array.prototype.slice.call(li.querySelectorAll('.ch'));
+      var from = chs.indexOf(wd.firstChild), to = chs.indexOf(wd.lastChild);
+      chs.forEach(function (ch, j) {
+        var d = j < from ? from - j : j > to ? j - to : 0;      // distance from the pressed word
+        replay(ch, 'flip', d * 26);
+      });
+    });
+  });
+
+  // Upper line: letters topple to the right like dominoes.
+  tagline.addEventListener('pointerdown', function (e) {
+    var wd = wordAt(e);
+    if (!wd) return;
+    e.stopPropagation();
+    colour(wd);
+    var chs = Array.prototype.slice.call(tagline.querySelectorAll('.ch'));
+    var start = chs.indexOf(wd.firstChild), n = 0;
+    chs.forEach(function (ch, j) {
+      if (j < start) return;
+      replay(ch, 'topple', n++ * 34);
+    });
+  });
+
+  // Lower line: the pressed word sinks like a button, and the next word drops in.
+  var knock;
+  fixed.addEventListener('pointerdown', function (e) {
+    var wd = wordAt(e);
+    if (!wd) return;
+    e.stopPropagation();
+    colour(wd);
+    Array.prototype.forEach.call(fixed.querySelectorAll('.ch'), function (ch) {
+      ch.classList.remove('press', 'nudge');
+    });
+    var n = wd.children.length;
+    Array.prototype.forEach.call(wd.children, function (ch, j) { replay(ch, 'press', j * 22); });
+    Array.prototype.forEach.call(fixed.querySelectorAll('.wd'), function (other) {
+      if (other === wd) return;
+      Array.prototype.forEach.call(other.children, function (ch, j) { replay(ch, 'nudge', 200 + j * 18); });
+    });
+    clearTimeout(knock);
+    knock = setTimeout(function () { if (roller.next) roller.next(); }, 260 + n * 22);
+  });
+
+  // Press the changing word to skip straight to the next one.
+  var slot = document.querySelector('.slot'), roller = document.getElementById('roll');
+  slot.addEventListener('pointerdown', function (e) {
+    e.stopPropagation();
+    if (roller.next) roller.next();
+    slot.style.color = inks[inkAt++ % inks.length];
+    restLater();
+  });
+
+  // Press the copyright line: the © spins and the year counts up from the year Sitak began.
+  var copy = document.querySelector('.copy'), yr = copy.querySelector('.yr'), cMark = copy.querySelector('.c');
+  var NOW = parseInt(yr.textContent, 10), BORN = 2022, turns = 0, counting;
+  copy.addEventListener('pointerdown', function (e) {
+    e.stopPropagation();
+    copy.style.color = inks[inkAt++ % inks.length];
+    cMark.style.transform = 'rotate(' + (++turns * 360) + 'deg)';
+    clearInterval(counting);
+    var y = BORN;
+    yr.textContent = y;
+    counting = setInterval(function () {
+      y++;
+      yr.textContent = y;
+      if (y >= NOW) clearInterval(counting);
+    }, 190);
+    restLater();
+  });
+
+  // Colour leaves slowly: a soft fade back to grey.
+  function fade(el) {
+    el.style.transitionDuration = el.classList.contains('ch') ? '.5s, 1.4s' : '1.4s';
+    el.style.color = '';
+    clearTimeout(el._fade);
+    el._fade = setTimeout(function () { el.style.transitionDuration = ''; }, 1500);
+  }
+
+  // Now and then one thing on the page takes a colour by itself, moves a little,
+  // and fades back. This pauses while someone is playing, and picks up again once
+  // everything has gone back to grey.
+  var busy = false, idleTimer;
+  window.addEventListener('pointerdown', function (e) {
+    // Only playing with the big letters pauses their self-colouring; touching the
+    // smaller lines leaves it running.
+    var i = letterAt(e.clientX, e.clientY);
+    if (i < 0) i = spans.indexOf(e.target);
+    if (i >= 0) {
+      busy = true;
+      clearTimeout(idleTimer);
+    }
+    restLater();                                        // also clears any self-made colour still showing
+  }, true);
+  function hintTargets() {
+    return letters.map(function (L) { return { kind: 'letter', L: L }; });   // only the big letters
+  }
+  function hint() {
+    if (!busy && !document.hidden) {
+      var list = hintTargets(), T = list[Math.floor(Math.random() * list.length)];
+      var ink = inks[Math.floor(Math.random() * inks.length)], els;
+      if (T.kind === 'letter') {
+        els = [T.L.el];
+        kick(T.L, 1);
+      } else if (T.kind === 'plain') {
+        els = [T.el];
+      } else {
+        els = Array.prototype.slice.call(T.wd.children);
+        els.forEach(function (ch, j) { replay(ch, T.kind === 'upper' ? 'topple' : 'press', j * (T.kind === 'upper' ? 34 : 10)); });
+      }
+      els.forEach(function (el) { el.style.color = ink; });
+      setTimeout(function () {
+        if (!busy) els.forEach(fade);
+      }, 2300);
+    }
+    setTimeout(hint, 3800);
+  }
+  setTimeout(hint, 2500);
+
+  // Left alone for a while, everything quietly goes back to how it was.
+  var restTimer;
+  function restLater() {
+    clearTimeout(restTimer);
+    restTimer = setTimeout(function () {
+      letters.forEach(function (L, i) {
+        L.used = false;                                // next round starts from the card colours again
+        setTimeout(function () { fade(L.el); }, i * 140);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.ch, .slot, .copy'), fade);
+      document.body.style.backgroundColor = '';
+      inkAt = 0;
+      paperAt = -1;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () { busy = false; }, 2200);   // all grey again: self-colouring may resume
+    }, 4000);
+  }
+
+  window.addEventListener('pointerdown', function (e) {
+    var i = letterAt(e.clientX, e.clientY);
+    if (i < 0) i = spans.indexOf(e.target);
+    if (i >= 0) {
+      paint(letters[i]);
+      repaint();                        // every letter repaints the page
+      tricks[i](letters[i], i);
+      restLater();
+      return;
+    }
+    // Anywhere else: a wave runs out from the nearest letter.
+    var best = 0, bestD = Infinity;
+    letters.forEach(function (L, j) {
+      var b = L.el.getBoundingClientRect();
+      var d = Math.abs(e.clientX - (b.left + b.width / 2));
+      if (d < bestD) { bestD = d; best = j; }
+    });
+    wave(best);
+  });
+
+  // Idle: now and then one letter hops on its own.
+  function idle() {
+    if (!document.hidden) kick(letters[Math.floor(Math.random() * letters.length)], 0.8);
+    setTimeout(idle, 2200 + Math.random() * 2600);
+  }
+  setTimeout(idle, 2600);
+
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.032, (now - last) / 1000);
+    last = now;
+    var R = fs * 1.5;
+
+    letters.forEach(function (L) {
+      if (L.held) return;
+      var H = home(L);
+      var cx = H.cx, cy = H.cy;
+      var dx = cx - px, dy = cy - py;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      var under = px >= H.l && px <= H.r && py >= H.t && py <= H.b;
+      if (d < R && !under) {
+        var f = (1 - d / R);
+        f = f * f;
+        L.tx = (dx / (d || 1)) * fs * 0.28 * f;
+        L.ty = (dy / (d || 1)) * fs * 0.28 * f;
+        L.tr = (dx / R) * 26 * f;
+      } else {
+        L.tx = L.ty = L.tr = 0;
+      }
+
+      L.tr += L.lean;
+      L.vs += (220 * (1 - L.s) - 9 * L.vs) * dt;
+      L.s += L.vs * dt;
+
+      var k = 150, c = 11;
+      L.vx += (k * (L.tx - L.x) - c * L.vx) * dt;
+      L.vy += (k * (L.ty - L.y) - c * L.vy) * dt;
+      L.vr += (k * (L.tr - L.r) - c * L.vr) * dt;
+      L.x += L.vx * dt;
+      L.y += L.vy * dt;
+      L.r += L.vr * dt;
+      L.o = Math.min(1, L.o + dt * 4);
+
+      L.el.style.opacity = L.o;
+      L.el.style.transform =
+        'translate(' + L.x.toFixed(2) + 'px,' + L.y.toFixed(2) + 'px) rotate(' + L.r.toFixed(2) + 'deg) scaleY(' + L.s.toFixed(3) + ')';
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
