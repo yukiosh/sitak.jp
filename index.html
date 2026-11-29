@@ -475,6 +475,9 @@
       var ink = inks[Math.floor(Math.random() * inks.length)], els;
       if (T.kind === 'letter') {
         els = [T.L.el];
+        ink = cardInks[letters.indexOf(T.L)];             // its own card colour, like the first press
+        T.L.ink = ink;
+        T.L.used = true;                                  // a press right after this goes to another colour
         kick(T.L, 1);
       } else if (T.kind === 'plain') {
         els = [T.el];
@@ -484,7 +487,10 @@
       }
       els.forEach(function (el) { el.style.color = ink; });
       setTimeout(function () {
-        if (!busy) els.forEach(fade);
+        if (!busy) {
+          els.forEach(fade);
+          if (T.kind === 'letter') T.L.used = false;      // grey again: next time starts from the card colour
+        }
       }, 2300);
     }
     setTimeout(hint, 3800);
