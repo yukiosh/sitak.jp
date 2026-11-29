@@ -9,6 +9,9 @@
 <meta property="og:description" content="Tinkerable, by design.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sitak.jp/">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" id="favicon">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root {
     --paper: #fffdf8;          /* same as the card paper */
@@ -585,6 +588,17 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+// Tab icon: the S takes one of the five card colours each time the page is opened.
+(function () {
+  var link = document.getElementById('favicon');
+  if (!link) return;
+  var inks = ['#e0559a', '#1a8fd0', '#e3a008', '#0e8a84', '#8a5bd6'];
+  var ink = inks[Math.floor(Math.random() * inks.length)];
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" rx="14" fill="#fffdf8"/><path transform="translate(14.762 51.349) scale(0.02606 -0.02606)" fill="%COLOR%" d="M665 -25C1015 -25 1217 159 1217 412C1217 681 978 783 788 832L643 870C529 900 375 953 375 1094C375 1220 489 1312 670 1312C839 1312 960 1234 975 1098H1197C1190 1335 981 1510 675 1510C375 1510 147 1339 147 1081C147 877 291 752 535 687L709 639C869 596 992 545 992 415C992 271 853 175 664 175C492 175 348 251 335 414H106C120 142 330 -25 665 -25Z"/></svg>';
+  link.href = 'data:image/svg+xml,' + encodeURIComponent(svg.replace('%COLOR%', ink));
 })();
 </script>
 </body>
