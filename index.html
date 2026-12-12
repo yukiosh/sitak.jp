@@ -246,6 +246,7 @@
     color: #d6d1c7;
     user-select: none; -webkit-user-select: none;
   }
+  .sheet-sub { margin-top: 10px; font-size: 14px; letter-spacing: 0.04em; color: var(--sub); }
   .sheet-close {
     font: inherit;
     font-size: 13px;
@@ -371,7 +372,7 @@
 
   <section class="sheet" id="contact" role="dialog" aria-modal="true" aria-labelledby="contactTitle" aria-hidden="true">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="contactTitle">Say hello.</h2>
+      <div class="sheet-heading"><h2 class="sheet-title" id="contactTitle">Hello, hello.</h2><p class="sheet-sub" id="contactSub" hidden></p></div>
       <button type="button" class="sheet-close" id="contactClose">Close</button>
     </div>
     <form id="contactForm" novalidate>
@@ -801,7 +802,8 @@
   var CONTACT = {
     endpoint: 'https://script.google.com/macros/s/AKfycbyaEt9PNOHbIAm7Ds4MGZYf3ZSjKEVyVCS2rYKd-TPbjV268LLWtwVPGETHSTzXXE0MRw/exec',                    // paste the Apps Script web app URL here (…/exec)
     minSeconds: 3,
-    titles: ['Say hello.'],          // one = always that; several = a different one each time the form opens
+    titles: ['Hello, hello.'],          // one = always that; several = a different one each time the form opens
+    subline: '',                     // a small line under the title (e.g. in Japanese). Empty = none
     openDelay: 420,                  // ms the paper plane flies before the form opens                   // faster than this = probably a bot, quietly ignored
     inks: ['#e0559a', '#1a8fd0', '#e3a008', '#0e8a84', '#8a5bd6'],   // card colours for the focus line
     text: {
@@ -865,6 +867,8 @@
 
   var lastFocus;
   var titleEl = document.getElementById('contactTitle'), titleAt = -1;
+  var subEl = document.getElementById('contactSub');
+  if (CONTACT.subline) { subEl.textContent = CONTACT.subline; subEl.hidden = false; }
   function open() {
     if (CONTACT.titles.length > 1 && !sheet.classList.contains('done')) {
       var n; do { n = Math.floor(Math.random() * CONTACT.titles.length); } while (n === titleAt);
