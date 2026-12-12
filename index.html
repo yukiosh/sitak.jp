@@ -406,7 +406,7 @@
       </div>
       <div class="field">
         <label for="cMessage">Message</label>
-        <textarea id="cMessage" name="message" rows="5" required></textarea>
+        <textarea id="cMessage" name="message" rows="5" maxlength="5000" required></textarea>
       </div>
       <div class="hp" aria-hidden="true">
         <label for="cWebsite">Website</label>
@@ -823,7 +823,7 @@
     endpoint: 'https://script.google.com/macros/s/AKfycbyaEt9PNOHbIAm7Ds4MGZYf3ZSjKEVyVCS2rYKd-TPbjV268LLWtwVPGETHSTzXXE0MRw/exec',                    // paste the Apps Script web app URL here (…/exec)
     minSeconds: 3,                   // faster than this = probably a bot, quietly ignored
     titles: ['Hello, hello.'],       // one = always that; several = a different one each time the form opens
-    subline: 'Leave a message below. A line or two is plenty.',                     // a small line under the title (e.g. in Japanese). Empty = none
+    subline: 'Leave a message below.',                     // a small line under the title (e.g. in Japanese). Empty = none
     openDelay: 520,                  // ms the letters hop and the plane flies before the form opens
     hopStep: 45,                     // ms between one letter of "Contact" hopping and the next
                                      // (how high the letters wave on hover is --bob in the CSS: -0.28em)
