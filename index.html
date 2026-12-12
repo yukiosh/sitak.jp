@@ -210,10 +210,16 @@
   }
   @keyframes bob {
     0%, 100% { transform: none; }
-    50% { transform: translateY(-0.16em); }
+    50% { transform: translateY(var(--bob, -0.28em)) rotate(var(--r, 2.5deg)); }
+  }
+  @keyframes flutter {
+    0%, 100% { transform: translate(0.12em, -0.22em) rotate(-10deg); }
+    50% { transform: translate(0.3em, -0.42em) rotate(-18deg); }
   }
   @media (hover: hover) and (pointer: fine) {
-    .contact-open:hover .ch:not(.hop) { animation: bob .9s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 70ms); }
+    .contact-open:hover .ch { color: var(--hover-ink, #1a8fd0); }
+    .contact-open:hover .ch:not(.hop) { animation: bob .8s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 70ms); }
+    .contact-open:hover .plane:not(.fly) { color: var(--hover-ink, #1a8fd0); animation: flutter .8s ease-in-out infinite; }
     .contact-open:hover .plane { transform: translate(0.12em, -0.22em) rotate(-10deg); color: var(--ink); }
   }
   /* pressed: the plane takes off to the upper right and glides back in from the left */
@@ -820,6 +826,7 @@
     subline: '',                     // a small line under the title (e.g. in Japanese). Empty = none
     openDelay: 520,                  // ms the letters hop and the plane flies before the form opens
     hopStep: 45,                     // ms between one letter of "Contact" hopping and the next
+                                     // (how high the letters wave on hover is --bob in the CSS: -0.28em)
     inks: ['#e0559a', '#1a8fd0', '#e3a008', '#0e8a84', '#8a5bd6'],   // card colours for the focus line
     text: {
       missing: 'Please fill in all three.',
@@ -867,6 +874,10 @@
     });
   }
   letters(openBtn.querySelector('.label'));
+  // each time the pointer comes onto Contact, it picks one of the card colours
+  openBtn.addEventListener('pointerenter', function () {
+    openBtn.style.setProperty('--hover-ink', CONTACT.inks[Math.floor(Math.random() * CONTACT.inks.length)]);
+  });
   openBtn.addEventListener('animationend', function (e) {
     if (e.target.classList.contains('hop')) { e.target.classList.remove('hop'); e.target.style.animationDelay = ''; }
   });
