@@ -185,8 +185,31 @@
     user-select: none; -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
+  .contact-open { display: inline-flex; align-items: center; gap: 0.45em; }
+  .plane {
+    width: 1.15em; height: 1.15em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    overflow: visible;
+    transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), color .4s;
+  }
+  .plane .wing { fill: var(--paper); }
   @media (hover: hover) and (pointer: fine) {
     .contact-open .ch:hover { transform: translateY(-0.12em) rotate(var(--r, 2.5deg)); transition-duration: .12s, .6s; }
+    .contact-open:hover .plane { transform: translate(0.12em, -0.22em) rotate(-10deg); color: var(--ink); }
+  }
+  /* pressed: the plane takes off to the upper right and glides back in from the left */
+  .plane.fly { animation: fly .9s cubic-bezier(.45, 0, .3, 1) both; }
+  @keyframes fly {
+    0%   { transform: none; opacity: 1; }
+    12%  { transform: translate(-0.15em, 0.1em) rotate(6deg); }
+    48%  { transform: translate(2.6em, -2.2em) rotate(-24deg) scale(.7); opacity: 0; }
+    52%  { transform: translate(-2.4em, 0.6em) rotate(-8deg) scale(.8); opacity: 0; }
+    100% { transform: none; opacity: 1; }
   }
   .sheet {
     position: fixed;
@@ -272,21 +295,37 @@
   .send-row { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
   .send {
     font: inherit;
-    font-size: clamp(22px, 3vw, 30px);
-    letter-spacing: -0.01em;
-    color: #45433e;
-    background: none;
-    border: 0;
-    padding: 0;
+    font-size: clamp(18px, 2.2vw, 22px);
+    letter-spacing: 0.01em;
+    color: var(--paper);
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 0.55em 1.25em 0.55em 1.4em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
     cursor: pointer;
     user-select: none; -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
+    transition: background-color .35s, border-color .35s, transform .2s cubic-bezier(.3, 1.6, .5, 1);
   }
-  .send .ch { transform-origin: 50% 100%; }
+  .send .plane .wing { fill: var(--ink); transition: fill .35s; }
+  .send:active { transform: scale(.96); }
   @media (hover: hover) and (pointer: fine) {
-    .send .ch:hover { transform: scaleY(1.28); transition-duration: .15s, .6s; }
+    .send:hover { background: var(--accent-send, #1a8fd0); border-color: var(--accent-send, #1a8fd0); }
+    .send:hover .plane .wing { fill: var(--accent-send, #1a8fd0); }
+    .send:hover .plane { transform: translate(0.15em, -0.18em) rotate(-10deg); }
   }
-  .send[disabled] { cursor: default; opacity: .45; }
+  .send:focus-visible { outline: 2px solid var(--accent-send, #1a8fd0); outline-offset: 3px; }
+  .send[disabled] { cursor: default; opacity: .5; }
+  /* sent: the plane leaves for good */
+  .send .plane.away { animation: away .8s cubic-bezier(.5, 0, .7, .4) both; }
+  @keyframes away {
+    0%   { transform: none; opacity: 1; }
+    20%  { transform: translate(-0.2em, 0.12em) rotate(8deg); }
+    100% { transform: translate(14em, -9em) rotate(-30deg) scale(.5); opacity: 0; }
+  }
   .status { font-size: 13px; letter-spacing: 0.02em; color: var(--sub); min-height: 1.6em; }
   .status.err { color: #c4473a; }
   .thanks {
@@ -326,7 +365,7 @@
 
   <footer>
     <p class="about"><span class="fixed">Experience design for</span><span class="slot"><span class="roll" id="roll"><span>hands-on workshops</span></span></span></p>
-    <button type="button" class="contact-open" id="contactOpen" aria-haspopup="dialog" aria-controls="contact">Contact</button>
+    <button type="button" class="contact-open" id="contactOpen" aria-haspopup="dialog" aria-controls="contact"><span class="label">Contact</span><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path class="wing" d="M2.8 10.6 21.2 2.8 14.6 21.2 11.2 13.2Z"/><path d="M11.2 13.2 21.2 2.8"/></svg></button>
     <p class="copy"><span class="c">&copy;</span> <span class="yr">2026</span> Sitak</p>
   </footer>
 
@@ -353,7 +392,7 @@
         <input id="cWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
       </div>
       <div class="send-row">
-        <button type="submit" class="send" id="contactSend">Send</button>
+        <button type="submit" class="send" id="contactSend"><span class="label">Send</span><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path class="wing" d="M2.8 10.6 21.2 2.8 14.6 21.2 11.2 13.2Z"/><path d="M11.2 13.2 21.2 2.8"/></svg></button>
         <p class="status" id="contactStatus" role="status" aria-live="polite"></p>
       </div>
     </form>
@@ -761,7 +800,9 @@
   // ===== Values you can change =====
   var CONTACT = {
     endpoint: 'https://script.google.com/macros/s/AKfycbyaEt9PNOHbIAm7Ds4MGZYf3ZSjKEVyVCS2rYKd-TPbjV268LLWtwVPGETHSTzXXE0MRw/exec',                    // paste the Apps Script web app URL here (…/exec)
-    minSeconds: 3,                   // faster than this = probably a bot, quietly ignored
+    minSeconds: 3,
+    titles: ['Say hello.'],          // one = always that; several = a different one each time the form opens
+    openDelay: 420,                  // ms the paper plane flies before the form opens                   // faster than this = probably a bot, quietly ignored
     inks: ['#e0559a', '#1a8fd0', '#e3a008', '#0e8a84', '#8a5bd6'],   // card colours for the focus line
     text: {
       missing: 'Please fill in all three.',
@@ -807,8 +848,10 @@
       ch.classList.add(cls);
     });
   }
-  letters(openBtn);
-  letters(send);
+  letters(openBtn.querySelector('.label'));
+  var openPlane = openBtn.querySelector('.plane'), sendPlane = send.querySelector('.plane');
+  function replayAnim(el, cls) { el.classList.remove(cls); el.offsetWidth; el.classList.add(cls); }
+  send.style.setProperty('--accent-send', CONTACT.inks[Math.floor(Math.random() * CONTACT.inks.length)]);
 
   // Keep clicks inside the sheet from setting off the big letters behind it.
   sheet.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
@@ -821,7 +864,13 @@
   });
 
   var lastFocus;
+  var titleEl = document.getElementById('contactTitle'), titleAt = -1;
   function open() {
+    if (CONTACT.titles.length > 1 && !sheet.classList.contains('done')) {
+      var n; do { n = Math.floor(Math.random() * CONTACT.titles.length); } while (n === titleAt);
+      titleAt = n;
+      titleEl.textContent = CONTACT.titles[n];
+    }
     lastFocus = document.activeElement;
     openedAt = Date.now();
     sheet.classList.add('open');
@@ -841,7 +890,11 @@
     setTimeout(function () { sheet.classList.remove('done'); say(''); }, 600);   // next time, a fresh form
   }
 
-  openBtn.addEventListener('click', function () { bounce(openBtn, 'press', 22); setTimeout(open, still ? 0 : 220); });
+  openBtn.addEventListener('click', function () {
+    bounce(openBtn, 'press', 22);
+    if (!still) replayAnim(openPlane, 'fly');
+    setTimeout(open, still ? 0 : CONTACT.openDelay);
+  });
   closeBtn.addEventListener('click', close);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && sheet.classList.contains('open')) close();
@@ -864,11 +917,15 @@
     var elapsed = (Date.now() - openedAt) / 1000;
     var isBot = fHp.value !== '' || elapsed < CONTACT.minSeconds;
 
-    bounce(send, 'press', 30);
     send.disabled = true;
     say(CONTACT.text.sending);
 
     function finish() {
+      if (!still) replayAnim(sendPlane, 'away');
+      setTimeout(done, still ? 0 : 650);
+    }
+    function done() {
+      sendPlane.classList.remove('away');
       sheet.classList.add('done');
       say('');
       form.reset();
