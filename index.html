@@ -400,11 +400,11 @@
     <form id="contactForm" novalidate>
       <div class="field">
         <label for="cName">Name</label>
-        <input id="cName" name="name" type="text" autocomplete="name" required>
+        <input id="cName" name="name" type="text" autocomplete="name" maxlength="200" required>
       </div>
       <div class="field">
         <label for="cEmail">Email</label>
-        <input id="cEmail" name="email" type="email" autocomplete="email" inputmode="email" required>
+        <input id="cEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="320" required>
       </div>
       <div class="field">
         <label for="cMessage">Message</label>
@@ -837,7 +837,8 @@
       badEmail: 'Please check the email address.',
       tooLong: 'Please keep the message within {max} characters ({n} now).',
       sending: 'Sending…',
-      failed: 'Could not send. Please try again a little later.'
+      failed: 'Could not send. Please try again a little later.',
+      busy: 'Lots of messages are arriving right now. Please try again in a little while.'
     }
   };
   // ==================================
@@ -1000,10 +1001,15 @@
       website: fHp.value, elapsed: String(Math.round(elapsed)),
       page: location.href, ua: navigator.userAgent
     });
-    // Apps Script answers from another domain, so the reply can't be read (no-cors).
-    // A network error still rejects, which is enough to tell success from failure.
-    fetch(CONTACT.endpoint, { method: 'POST', mode: 'no-cors', body: body })
-      .then(function () { setTimeout(finish, 400); })
+    // The Apps Script replies {ok:true} or {ok:false, reason:'busy'|'missing'|'error'}.
+    // Whatever goes wrong, the message stays in the form so it can be sent again.
+    fetch(CONTACT.endpoint, { method: 'POST', body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok) { setTimeout(finish, 400); return; }
+        send.disabled = false;
+        say(res && res.reason === 'busy' ? CONTACT.text.busy : CONTACT.text.failed, true);
+      })
       .catch(function () { send.disabled = false; say(CONTACT.text.failed, true); });
   });
 })();
