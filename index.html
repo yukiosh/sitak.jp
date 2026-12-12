@@ -108,7 +108,7 @@
   }
   /* Temporarily hidden (2026-12-03): remove these two rules to bring the footer line back. */
   .about { display: none; }
-  footer { justify-content: flex-end; }
+  footer { justify-content: space-between; align-items: baseline; }
   .roll { display: block; }
   .roll span { display: block; height: 1.4em; }
   .roll.go { transition: transform .65s cubic-bezier(.3, 1.5, .5, 1); }
@@ -171,6 +171,137 @@
     from { opacity: 0; transform: translateY(14px); }
     to   { opacity: 1; transform: none; }
   }
+
+  /* ---- Contact (added 2026-12-12) ---- */
+  .contact-open {
+    font: inherit;
+    font-size: clamp(14px, 1.5vw, 16px);
+    letter-spacing: 0.02em;
+    color: #45433e;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .contact-open .ch:hover { transform: translateY(-0.12em) rotate(var(--r, 2.5deg)); transition-duration: .12s, .6s; }
+  }
+  .sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: var(--paper);
+    padding: var(--frame);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(24px);
+    transition: opacity .45s, transform .55s cubic-bezier(.2, .7, .2, 1), visibility 0s .55s;
+  }
+  .sheet.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .45s, transform .55s cubic-bezier(.2, .7, .2, 1), visibility 0s;
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 18px;
+  }
+  .sheet-title {
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: #d6d1c7;
+    user-select: none; -webkit-user-select: none;
+  }
+  .sheet-close {
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--sub);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 6px 0 6px 12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sheet-close:hover { color: var(--ink); }
+  .sheet form {
+    width: 100%;
+    max-width: 640px;
+    margin-top: clamp(28px, 5vh, 56px);
+    display: grid;
+    gap: clamp(22px, 3.2vh, 34px);
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sub);
+    margin-bottom: 6px;
+    transition: color .4s;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;               /* 16px keeps phones from zooming in */
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding: 6px 0 8px;
+    outline: none;
+    transition: border-color .4s;
+    -webkit-appearance: none;
+  }
+  .field textarea { resize: vertical; min-height: 7.5em; line-height: 1.6; }
+  .field:focus-within label { color: var(--accent, #1a8fd0); }
+  .field input:focus, .field textarea:focus { border-bottom-color: var(--accent, #1a8fd0); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }   /* hidden from people, bait for bots */
+  .send-row { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+  .send {
+    font: inherit;
+    font-size: clamp(22px, 3vw, 30px);
+    letter-spacing: -0.01em;
+    color: #45433e;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .send .ch { transform-origin: 50% 100%; }
+  @media (hover: hover) and (pointer: fine) {
+    .send .ch:hover { transform: scaleY(1.28); transition-duration: .15s, .6s; }
+  }
+  .send[disabled] { cursor: default; opacity: .45; }
+  .status { font-size: 13px; letter-spacing: 0.02em; color: var(--sub); min-height: 1.6em; }
+  .status.err { color: #c4473a; }
+  .thanks {
+    display: none;
+    margin-top: clamp(28px, 5vh, 56px);
+    font-size: clamp(24px, 3.6vw, 36px);
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: #45433e;
+  }
+  .thanks small { display: block; margin-top: 12px; font-size: 14px; letter-spacing: 0.02em; color: var(--sub); }
+  .sheet.done form { display: none; }
+  .sheet.done .thanks { display: block; }
+  .sheet.done .thanks { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+  body.sheet-on { overflow: hidden; }
   @media (max-width: 440px) {
     /* narrow phones: the changing words get a line of their own */
     .about .slot { display: block; margin-left: 0; }
@@ -195,8 +326,39 @@
 
   <footer>
     <p class="about"><span class="fixed">Experience design for</span><span class="slot"><span class="roll" id="roll"><span>hands-on workshops</span></span></span></p>
+    <button type="button" class="contact-open" id="contactOpen" aria-haspopup="dialog" aria-controls="contact">Contact</button>
     <p class="copy"><span class="c">&copy;</span> <span class="yr">2026</span> Sitak</p>
   </footer>
+
+  <section class="sheet" id="contact" role="dialog" aria-modal="true" aria-labelledby="contactTitle" aria-hidden="true">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="contactTitle">Say hello.</h2>
+      <button type="button" class="sheet-close" id="contactClose">Close</button>
+    </div>
+    <form id="contactForm" novalidate>
+      <div class="field">
+        <label for="cName">Name</label>
+        <input id="cName" name="name" type="text" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="cEmail">Email</label>
+        <input id="cEmail" name="email" type="email" autocomplete="email" inputmode="email" required>
+      </div>
+      <div class="field">
+        <label for="cMessage">Message</label>
+        <textarea id="cMessage" name="message" rows="5" required></textarea>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="cWebsite">Website</label>
+        <input id="cWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="send-row">
+        <button type="submit" class="send" id="contactSend">Send</button>
+        <p class="status" id="contactStatus" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+    <p class="thanks" id="contactThanks" tabindex="-1">Thank you. Talk soon.<small>メッセージを受け取りました。</small></p>
+  </section>
 
 <script>
 (function () {
@@ -591,6 +753,142 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+// Contact form (added 2026-12-12). Sends to a Google Apps Script web app in the sitak.jp Workspace.
+(function () {
+  // ===== Values you can change =====
+  var CONTACT = {
+    endpoint: 'https://script.google.com/macros/s/AKfycbyaEt9PNOHbIAm7Ds4MGZYf3ZSjKEVyVCS2rYKd-TPbjV268LLWtwVPGETHSTzXXE0MRw/exec',                    // paste the Apps Script web app URL here (…/exec)
+    minSeconds: 3,                   // faster than this = probably a bot, quietly ignored
+    inks: ['#e0559a', '#1a8fd0', '#e3a008', '#0e8a84', '#8a5bd6'],   // card colours for the focus line
+    text: {
+      missing: 'Please fill in all three.',
+      badEmail: 'Please check the email address.',
+      sending: 'Sending…',
+      failed: 'Could not send. Please try again a little later.'
+    }
+  };
+  // ==================================
+
+  var sheet = document.getElementById('contact');
+  var openBtn = document.getElementById('contactOpen');
+  var closeBtn = document.getElementById('contactClose');
+  var form = document.getElementById('contactForm');
+  var send = document.getElementById('contactSend');
+  var status = document.getElementById('contactStatus');
+  var thanks = document.getElementById('contactThanks');
+  if (!sheet || !form) return;
+
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var openedAt = 0, inkAt = Math.floor(Math.random() * CONTACT.inks.length);
+
+  // Split a button's label into letters so they can move like the rest of the page.
+  function letters(el) {
+    var text = el.textContent;
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    text.split('').forEach(function (c, n) {
+      var ch = document.createElement('span');
+      ch.className = 'ch';
+      ch.setAttribute('aria-hidden', 'true');
+      ch.textContent = c;
+      ch.style.setProperty('--r', (n % 2 ? 2.5 : -2.5) + 'deg');
+      el.appendChild(ch);
+    });
+  }
+  function bounce(el, cls, step) {
+    if (still) return;
+    Array.prototype.forEach.call(el.querySelectorAll('.ch'), function (ch, j) {
+      ch.classList.remove(cls);
+      ch.offsetWidth;
+      ch.style.animationDelay = (j * step) + 'ms';
+      ch.classList.add(cls);
+    });
+  }
+  letters(openBtn);
+  letters(send);
+
+  // Keep clicks inside the sheet from setting off the big letters behind it.
+  sheet.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+
+  // Each field picks up a card colour when it is focused.
+  Array.prototype.forEach.call(form.querySelectorAll('.field'), function (f) {
+    f.addEventListener('focusin', function () {
+      f.style.setProperty('--accent', CONTACT.inks[inkAt++ % CONTACT.inks.length]);
+    });
+  });
+
+  var lastFocus;
+  function open() {
+    lastFocus = document.activeElement;
+    openedAt = Date.now();
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('sheet-on');
+    setTimeout(function () {
+      var first = sheet.classList.contains('done') ? thanks : document.getElementById('cName');
+      first.focus({ preventScroll: true });
+    }, 350);
+  }
+  function close() {
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('sheet-on');
+    if (location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    setTimeout(function () { sheet.classList.remove('done'); say(''); }, 600);   // next time, a fresh form
+  }
+
+  openBtn.addEventListener('click', function () { bounce(openBtn, 'press', 22); setTimeout(open, still ? 0 : 220); });
+  closeBtn.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheet.classList.contains('open')) close();
+  });
+  if (location.hash === '#contact') open();         // sitak.jp/#contact opens straight to the form
+
+  function say(msg, isErr) {
+    status.textContent = msg || '';
+    status.classList.toggle('err', !!isErr);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fName = document.getElementById('cName'), fEmail = document.getElementById('cEmail'),
+        fMsg = document.getElementById('cMessage'), fHp = document.getElementById('cWebsite');
+    var name = fName.value.trim(), email = fEmail.value.trim(), message = fMsg.value.trim();
+    if (!name || !email || !message) { say(CONTACT.text.missing, true); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say(CONTACT.text.badEmail, true); fEmail.focus(); return; }
+
+    var elapsed = (Date.now() - openedAt) / 1000;
+    var isBot = fHp.value !== '' || elapsed < CONTACT.minSeconds;
+
+    bounce(send, 'press', 30);
+    send.disabled = true;
+    say(CONTACT.text.sending);
+
+    function finish() {
+      sheet.classList.add('done');
+      say('');
+      form.reset();
+      send.disabled = false;
+      thanks.focus({ preventScroll: true });
+    }
+    if (isBot) { setTimeout(finish, 600); return; }   // pretend it went through
+    if (!CONTACT.endpoint) { send.disabled = false; say(CONTACT.text.failed, true); return; }
+
+    var body = new URLSearchParams({
+      name: name, email: email, message: message,
+      website: fHp.value, elapsed: String(Math.round(elapsed)),
+      page: location.href, ua: navigator.userAgent
+    });
+    // Apps Script answers from another domain, so the reply can't be read (no-cors).
+    // A network error still rejects, which is enough to tell success from failure.
+    fetch(CONTACT.endpoint, { method: 'POST', mode: 'no-cors', body: body })
+      .then(function () { setTimeout(finish, 400); })
+      .catch(function () { send.disabled = false; say(CONTACT.text.failed, true); });
+  });
 })();
 </script>
 <script>
