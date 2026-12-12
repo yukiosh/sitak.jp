@@ -266,7 +266,7 @@
     color: #d6d1c7;
     user-select: none; -webkit-user-select: none;
   }
-  .sheet-sub { margin-top: 10px; font-size: 14px; letter-spacing: 0.04em; color: var(--sub); }
+  .sheet-sub { margin-top: 10px; font-size: 14px; letter-spacing: 0.04em; line-height: 1.6; color: var(--sub); text-wrap: balance; }
   .sheet-close {
     font: inherit;
     font-size: 13px;
@@ -823,7 +823,7 @@
     endpoint: 'https://script.google.com/macros/s/AKfycbyaEt9PNOHbIAm7Ds4MGZYf3ZSjKEVyVCS2rYKd-TPbjV268LLWtwVPGETHSTzXXE0MRw/exec',                    // paste the Apps Script web app URL here (…/exec)
     minSeconds: 3,                   // faster than this = probably a bot, quietly ignored
     titles: ['Hello, hello.'],       // one = always that; several = a different one each time the form opens
-    subline: '',                     // a small line under the title (e.g. in Japanese). Empty = none
+    subline: 'Leave a message below. A line or two is plenty.',                     // a small line under the title (e.g. in Japanese). Empty = none
     openDelay: 520,                  // ms the letters hop and the plane flies before the form opens
     hopStep: 45,                     // ms between one letter of "Contact" hopping and the next
                                      // (how high the letters wave on hover is --bob in the CSS: -0.28em)
