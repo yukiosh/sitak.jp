@@ -417,7 +417,7 @@
         <p class="status" id="contactStatus" role="status" aria-live="polite"></p>
       </div>
     </form>
-    <p class="thanks" id="contactThanks" tabindex="-1">Thank you. Talk soon.<small>メッセージを受け取りました。</small></p>
+    <p class="thanks" id="contactThanks" tabindex="-1">Thank you. Talk soon.</p>
   </section>
 
 <script>
@@ -915,7 +915,12 @@
       first.focus({ preventScroll: true });
     }, 350);
   }
+  // the colour "Contact" picks up when pressed is only for that moment: clear it once the form is closed
+  function uncolourContact() {
+    Array.prototype.forEach.call(openBtn.querySelectorAll('.ch'), function (ch) { ch.style.color = ''; });
+  }
   function close() {
+    uncolourContact();
     sheet.classList.remove('open');
     sheet.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('sheet-on');
