@@ -360,7 +360,7 @@
     color: #45433e;
   }
   .thanks small { display: block; margin-top: 12px; font-size: 14px; letter-spacing: 0.02em; color: var(--sub); }
-  .sheet.done form { display: none; }
+  .sheet.done form, .sheet.done .sheet-sub { display: none; }
   .sheet.done .thanks { display: block; }
   .sheet.done .thanks { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
   body.sheet-on { overflow: hidden; }
@@ -420,7 +420,7 @@
         <p class="status" id="contactStatus" role="status" aria-live="polite"></p>
       </div>
     </form>
-    <p class="thanks" id="contactThanks" tabindex="-1">Thank you. Talk soon.</p>
+    <p class="thanks" id="contactThanks" tabindex="-1">Your message has been sent.<small>Thank you. A reply will come by email. Talk soon.</small></p>
   </section>
 
 <script>
