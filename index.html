@@ -198,8 +198,22 @@
     transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), color .4s;
   }
   .plane .wing { fill: var(--paper); }
+  /* "Contact": a small wave runs through the letters while the pointer is on it,
+     and pressing makes them hop one after another and take a card colour */
+  .contact-open .ch { transition: color .6s; }
+  .contact-open .ch.hop { animation: hop .72s cubic-bezier(.3, 1.35, .5, 1) backwards; transform-origin: 50% 100%; }
+  @keyframes hop {
+    0%, 100% { transform: none; }
+    22% { transform: translateY(0.06em) scaleY(0.78); }
+    52% { transform: translateY(-0.55em) rotate(var(--r, 2.5deg)) scaleY(1.1); }
+    80% { transform: translateY(0.03em) scaleY(0.94); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: none; }
+    50% { transform: translateY(-0.16em); }
+  }
   @media (hover: hover) and (pointer: fine) {
-    .contact-open .ch:hover { transform: translateY(-0.12em) rotate(var(--r, 2.5deg)); transition-duration: .12s, .6s; }
+    .contact-open:hover .ch:not(.hop) { animation: bob .9s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 70ms); }
     .contact-open:hover .plane { transform: translate(0.12em, -0.22em) rotate(-10deg); color: var(--ink); }
   }
   /* pressed: the plane takes off to the upper right and glides back in from the left */
@@ -801,10 +815,11 @@
   // ===== Values you can change =====
   var CONTACT = {
     endpoint: 'https://script.google.com/macros/s/AKfycbyaEt9PNOHbIAm7Ds4MGZYf3ZSjKEVyVCS2rYKd-TPbjV268LLWtwVPGETHSTzXXE0MRw/exec',                    // paste the Apps Script web app URL here (…/exec)
-    minSeconds: 3,
-    titles: ['Hello, hello.'],          // one = always that; several = a different one each time the form opens
+    minSeconds: 3,                   // faster than this = probably a bot, quietly ignored
+    titles: ['Hello, hello.'],       // one = always that; several = a different one each time the form opens
     subline: '',                     // a small line under the title (e.g. in Japanese). Empty = none
-    openDelay: 420,                  // ms the paper plane flies before the form opens                   // faster than this = probably a bot, quietly ignored
+    openDelay: 520,                  // ms the letters hop and the plane flies before the form opens
+    hopStep: 45,                     // ms between one letter of "Contact" hopping and the next
     inks: ['#e0559a', '#1a8fd0', '#e3a008', '#0e8a84', '#8a5bd6'],   // card colours for the focus line
     text: {
       missing: 'Please fill in all three.',
@@ -837,7 +852,8 @@
       ch.className = 'ch';
       ch.setAttribute('aria-hidden', 'true');
       ch.textContent = c;
-      ch.style.setProperty('--r', (n % 2 ? 2.5 : -2.5) + 'deg');
+      ch.style.setProperty('--r', (n % 2 ? 6 : -6) + 'deg');
+      ch.style.setProperty('--i', n);
       el.appendChild(ch);
     });
   }
@@ -851,6 +867,9 @@
     });
   }
   letters(openBtn.querySelector('.label'));
+  openBtn.addEventListener('animationend', function (e) {
+    if (e.target.classList.contains('hop')) { e.target.classList.remove('hop'); e.target.style.animationDelay = ''; }
+  });
   var openPlane = openBtn.querySelector('.plane'), sendPlane = send.querySelector('.plane');
   function replayAnim(el, cls) { el.classList.remove(cls); el.offsetWidth; el.classList.add(cls); }
   send.style.setProperty('--accent-send', CONTACT.inks[Math.floor(Math.random() * CONTACT.inks.length)]);
@@ -895,8 +914,12 @@
   }
 
   openBtn.addEventListener('click', function () {
-    bounce(openBtn, 'press', 22);
-    if (!still) replayAnim(openPlane, 'fly');
+    if (!still) {
+      var ink = CONTACT.inks[Math.floor(Math.random() * CONTACT.inks.length)];
+      Array.prototype.forEach.call(openBtn.querySelectorAll('.ch'), function (ch) { ch.style.color = ink; });
+      bounce(openBtn, 'hop', CONTACT.hopStep);
+      replayAnim(openPlane, 'fly');
+    }
     setTimeout(open, still ? 0 : CONTACT.openDelay);
   });
   closeBtn.addEventListener('click', close);
