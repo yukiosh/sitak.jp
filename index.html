@@ -309,6 +309,8 @@
     transition: border-color .4s;
     -webkit-appearance: none;
   }
+  .field-note { margin-top: 8px; font-size: 13px; letter-spacing: 0.02em; color: #c4473a; }
+  .field textarea[aria-invalid="true"], .field textarea[aria-invalid="true"]:focus { border-bottom-color: #c4473a; }
   .field textarea { resize: vertical; min-height: 7.5em; line-height: 1.6; }
   .field:focus-within label { color: var(--accent, #1a8fd0); }
   .field input:focus, .field textarea:focus { border-bottom-color: var(--accent, #1a8fd0); }
@@ -406,7 +408,8 @@
       </div>
       <div class="field">
         <label for="cMessage">Message</label>
-        <textarea id="cMessage" name="message" rows="5" maxlength="5000" required></textarea>
+        <textarea id="cMessage" name="message" rows="5" required aria-describedby="cMessageNote"></textarea>
+        <p class="field-note" id="cMessageNote" aria-live="polite" hidden></p>
       </div>
       <div class="hp" aria-hidden="true">
         <label for="cWebsite">Website</label>
@@ -821,6 +824,7 @@
   // ===== Values you can change =====
   var CONTACT = {
     endpoint: 'https://script.google.com/macros/s/AKfycbyaEt9PNOHbIAm7Ds4MGZYf3ZSjKEVyVCS2rYKd-TPbjV268LLWtwVPGETHSTzXXE0MRw/exec',                    // paste the Apps Script web app URL here (…/exec)
+    maxChars: 5000,                  // longest message accepted (the Apps Script cuts anything longer)
     minSeconds: 3,                   // faster than this = probably a bot, quietly ignored
     titles: ['Hello, hello.'],       // one = always that; several = a different one each time the form opens
     subline: 'Leave a message below.',                     // a small line under the title (e.g. in Japanese). Empty = none
@@ -831,6 +835,7 @@
     text: {
       missing: 'Please fill in all three.',
       badEmail: 'Please check the email address.',
+      tooLong: 'Please keep the message within {max} characters ({n} now).',
       sending: 'Sending…',
       failed: 'Could not send. Please try again a little later.'
     }
@@ -944,6 +949,17 @@
   });
   if (location.hash === '#contact') open();         // sitak.jp/#contact opens straight to the form
 
+  // only when the message runs over the limit, say so under the box
+  var msgBox = document.getElementById('cMessage'), msgNote = document.getElementById('cMessageNote');
+  function checkLength() {
+    var n = msgBox.value.length, over = n > CONTACT.maxChars;
+    msgNote.hidden = !over;
+    msgBox.setAttribute('aria-invalid', over ? 'true' : 'false');
+    if (over) msgNote.textContent = CONTACT.text.tooLong.replace('{max}', CONTACT.maxChars.toLocaleString('en-US')).replace('{n}', n.toLocaleString('en-US'));
+    return !over;
+  }
+  msgBox.addEventListener('input', checkLength);
+
   function say(msg, isErr) {
     status.textContent = msg || '';
     status.classList.toggle('err', !!isErr);
@@ -955,6 +971,7 @@
         fMsg = document.getElementById('cMessage'), fHp = document.getElementById('cWebsite');
     var name = fName.value.trim(), email = fEmail.value.trim(), message = fMsg.value.trim();
     if (!name || !email || !message) { say(CONTACT.text.missing, true); return; }
+    if (!checkLength()) { say(''); fMsg.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say(CONTACT.text.badEmail, true); fEmail.focus(); return; }
 
     var elapsed = (Date.now() - openedAt) / 1000;
