@@ -202,14 +202,6 @@
     .contact-open .ch:hover { transform: translateY(-0.12em) rotate(var(--r, 2.5deg)); transition-duration: .12s, .6s; }
     .contact-open:hover .plane { transform: translate(0.12em, -0.22em) rotate(-10deg); color: var(--ink); }
   }
-  .flight { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; overflow: visible; }
-  .flight .trail { fill: none; stroke-width: 2; stroke-linecap: round; }
-  .flight .flyer { overflow: visible; }
-  .plane.fly-in { animation: fly-in .6s cubic-bezier(.2, .7, .2, 1.3) both; }
-  @keyframes fly-in {
-    0%   { transform: translate(-1.6em, 0.6em) rotate(-10deg) scale(.6); opacity: 0; }
-    100% { transform: none; opacity: 1; }
-  }
   /* pressed: the plane takes off to the upper right and glides back in from the left */
   .plane.fly { animation: fly .9s cubic-bezier(.45, 0, .3, 1) both; }
   @keyframes fly {
@@ -809,16 +801,10 @@
   // ===== Values you can change =====
   var CONTACT = {
     endpoint: 'https://script.google.com/macros/s/AKfycbyaEt9PNOHbIAm7Ds4MGZYf3ZSjKEVyVCS2rYKd-TPbjV268LLWtwVPGETHSTzXXE0MRw/exec',                    // paste the Apps Script web app URL here (…/exec)
-    minSeconds: 3,                   // faster than this = probably a bot, quietly ignored
-    titles: ['Hello, hello.'],       // one = always that; several = a different one each time the form opens
+    minSeconds: 3,
+    titles: ['Hello, hello.'],          // one = always that; several = a different one each time the form opens
     subline: '',                     // a small line under the title (e.g. in Japanese). Empty = none
-    flight: {                        // the paper plane's flight when Contact is pressed
-      duration: 1500,                // ms for the whole flight
-      openAt: 0.55,                  // the form opens when the flight is this far along (0–1)
-      loop: 70,                      // size of the loop-the-loop in px (0 = no loop)
-      size: 34,                      // size of the flying plane in px
-      trail: true                    // leave a dotted line behind it
-    },
+    openDelay: 420,                  // ms the paper plane flies before the form opens                   // faster than this = probably a bot, quietly ignored
     inks: ['#e0559a', '#1a8fd0', '#e3a008', '#0e8a84', '#8a5bd6'],   // card colours for the focus line
     text: {
       missing: 'Please fill in all three.',
@@ -867,113 +853,6 @@
   letters(openBtn.querySelector('.label'));
   var openPlane = openBtn.querySelector('.plane'), sendPlane = send.querySelector('.plane');
   function replayAnim(el, cls) { el.classList.remove(cls); el.offsetWidth; el.classList.add(cls); }
-
-  // Contact pressed: a big paper plane takes off from the little one, loops once,
-  // draws a dotted line across the page and flies out at the top right.
-  var flying = false;
-  function launch() {
-    var F = CONTACT.flight;
-    if (flying) return;
-    flying = true;
-    var ink = CONTACT.inks[Math.floor(Math.random() * CONTACT.inks.length)];
-    var r = openPlane.getBoundingClientRect();
-    var sx = r.left + r.width / 2, sy = r.top + r.height / 2;
-    var W = window.innerWidth, H = window.innerHeight;
-    var ex = W + 60, ey = -60;                                   // off screen, top right
-
-    // the path: a gentle curve from the button to the corner, with one loop on the way
-    var N = 72, pts = [];
-    var cx = sx + (ex - sx) * 0.15, cy = sy - (sy - ey) * 0.85;  // curve control point
-    function base(t) {
-      var a = 1 - t;
-      return [a * a * sx + 2 * a * t * cx + t * t * ex, a * a * sy + 2 * a * t * cy + t * t * ey];
-    }
-    // the loop: partway along, the plane stops moving forward and draws one full circle
-    var TP = 0.42;                                              // where on the curve the loop happens
-    var P = base(TP), Pn = base(TP + 0.01);
-    var Tl = Math.hypot(Pn[0] - P[0], Pn[1] - P[1]) || 1;
-    var Tx = (Pn[0] - P[0]) / Tl, Ty = (Pn[1] - P[1]) / Tl;    // direction of travel there
-    var Nx = Ty, Ny = -Tx;                                      // its left-hand side ("up")
-    var R = F.loop ? Math.max(F.loop, Math.min(W, H) * 0.11) : 0;
-    var A = 0.36, B = 0.66;                                     // share of the flight spent before / until the end of the loop
-    for (var i = 0; i <= N; i++) {
-      var sp = i / N, x, y;
-      if (!R || sp <= A) {
-        var q = base(R ? sp / A * TP : sp); x = q[0]; y = q[1];
-      } else if (sp < B) {
-        var th = (sp - A) / (B - A) * Math.PI * 2;
-        x = P[0] + Tx * R * Math.sin(th) + Nx * R * (1 - Math.cos(th));
-        y = P[1] + Ty * R * Math.sin(th) + Ny * R * (1 - Math.cos(th));
-      } else {
-        var q2 = base(TP + (sp - B) / (1 - B) * (1 - TP)); x = q2[0]; y = q2[1];
-      }
-      pts.push([x, y]);
-    }
-
-    // layer above everything
-    var layer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    layer.setAttribute('class', 'flight');
-    layer.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    var trail = document.createElementNS(layer.namespaceURI, 'polyline');
-    trail.setAttribute('points', pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '));
-    trail.setAttribute('class', 'trail');
-    trail.style.stroke = ink;
-    layer.appendChild(trail);
-    var plane = openPlane.cloneNode(true);
-    plane.removeAttribute('class');
-    plane.setAttribute('class', 'plane flyer');
-    plane.setAttribute('width', F.size); plane.setAttribute('height', F.size);
-    plane.style.width = plane.style.height = F.size + 'px';
-    plane.style.transition = 'none';
-    plane.setAttribute('x', -F.size / 2); plane.setAttribute('y', -F.size / 2);
-    plane.style.color = ink;
-    var g = document.createElementNS(layer.namespaceURI, 'g');
-    g.appendChild(plane);
-    layer.appendChild(g);
-    document.body.appendChild(layer);
-    openPlane.style.opacity = '0';
-
-    // the trail is drawn as a mask that grows behind the plane
-    var total = 0, lens = [0];
-    for (var k = 1; k < pts.length; k++) {
-      total += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
-      lens.push(total);
-    }
-    if (!F.trail) trail.style.display = 'none';
-
-    var t0 = performance.now(), opened = false;
-    function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-    function step(now) {
-      var p = Math.min(1, (now - t0) / F.duration), e = ease(p);
-      var f = e * N, i0 = Math.min(N - 1, Math.floor(f)), w = f - i0;
-      var a = pts[i0], b = pts[i0 + 1];
-      var x = a[0] + (b[0] - a[0]) * w, y = a[1] + (b[1] - a[1]) * w;
-      var ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 45;   // the drawing points to the upper right
-      var sc = 1 + Math.sin(p * Math.PI) * 0.35;
-      g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ') scale(' + sc.toFixed(3) + ')');
-      var drawn = lens[i0] + (lens[i0 + 1] - lens[i0]) * w;
-      trail.style.opacity = String(Math.min(1, 1.6 - p * 1.1));
-      trail.style.strokeDasharray = drawn > 0 ? dashUpTo(drawn) : '0 ' + total;
-      if (!opened && p >= F.openAt) { opened = true; open(); }
-      if (p < 1) requestAnimationFrame(step);
-      else land();
-    }
-    // dots up to the plane, nothing after it
-    function dashUpTo(d) {
-      var on = 2, off = 7, n = Math.floor(d / (on + off)), arr = [];
-      for (var j = 0; j < n; j++) arr.push(on, off);
-      arr.push(0, total + 50);
-      return arr.join(' ');
-    }
-    function land() {
-      layer.style.transition = 'opacity .5s';
-      layer.style.opacity = '0';
-      setTimeout(function () { layer.remove(); flying = false; }, 520);
-      openPlane.style.opacity = '';
-      replayAnim(openPlane, 'fly-in');
-    }
-    requestAnimationFrame(step);
-  }
   send.style.setProperty('--accent-send', CONTACT.inks[Math.floor(Math.random() * CONTACT.inks.length)]);
 
   // Keep clicks inside the sheet from setting off the big letters behind it.
@@ -1017,8 +896,8 @@
 
   openBtn.addEventListener('click', function () {
     bounce(openBtn, 'press', 22);
-    if (still) { open(); return; }
-    launch();
+    if (!still) replayAnim(openPlane, 'fly');
+    setTimeout(open, still ? 0 : CONTACT.openDelay);
   });
   closeBtn.addEventListener('click', close);
   document.addEventListener('keydown', function (e) {
